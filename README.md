@@ -1,4 +1,4 @@
-# NaveShield — IPO GMP Today (naveshield.com)
+# NaveShield — IPO GMP Today (ipo.naveshield.com)
 
 Ultra-fast, SEO-optimised, static IPO Grey Market Premium tracker.
 **Next.js 15 (App Router, `output: 'export'`) + Tailwind CSS.** No UI libraries, no web fonts, no images to download.
@@ -34,7 +34,7 @@ The SEBI advisory date (`SEBI_ADVISORY`) and contact email (`CONTACT_EMAIL`) are
 - Build output directory: `out`
 - Environment variable: `NODE_VERSION = 20`
 
-Then go to Custom domains → add `naveshield.com` (and `www`).
+Then go to Custom domains → add `ipo.naveshield.com` (and `www`).
 
 **Direct upload:** `npm run build`, then `npx wrangler pages deploy out --project-name naveshield`.
 

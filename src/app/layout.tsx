@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: '%s | NaveShield – IPO GMP Today',
   },
   description:
-    'IPO GMP Today: आज का लाइव IPO ग्रे मार्केट प्रीमियम (GMP), अनुमानित लिस्टिंग प्राइस और प्रॉफिट कैलकुलेटर। Live grey market premium of open & upcoming IPOs, updated daily on NaveShield (naveshield.com).',
+    'IPO GMP Today: आज का लाइव IPO ग्रे मार्केट प्रीमियम (GMP), अनुमानित लिस्टिंग प्राइस और प्रॉफिट कैलकुलेटर। Live grey market premium of open & upcoming IPOs, updated daily on NaveShield (ipo.naveshield.com).',
   keywords: ['IPO GMP Today', 'IPO GMP', 'आज का IPO GMP', 'Grey Market Premium', 'Live IPO GMP', 'IPO listing gain calculator', 'NaveShield'],
   applicationName: 'NaveShield',
   authors: [{ name: 'NaveShield', url: SITE_URL }],

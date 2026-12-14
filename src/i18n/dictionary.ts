@@ -69,7 +69,7 @@ const hi = {
     subtitle: 'पारदर्शी, तेज़ और सिर्फ आज का ताज़ा IPO ग्रे मार्केट प्रीमियम (GMP) ट्रैकर',
     missionTitle: 'हमारा उद्देश्य (Our Mission)',
     mission:
-      'NaveShield (naveshield.com) एक स्वतंत्र एजुकेशनल और इंफॉर्मेशनल प्लेटफॉर्म है। हमारा मुख्य उद्देश्य भारतीय खुदरा निवेशकों (Retail Investors) को बिना किसी फालतू शोर या पुराने डेटा के, सीधे और साफ रूप से "सिर्फ आज का लाइव GMP" और अनुमानित मुनाफा कैलकुलेटर उपलब्ध कराना है।',
+      'NaveShield (ipo.naveshield.com) एक स्वतंत्र एजुकेशनल और इंफॉर्मेशनल प्लेटफॉर्म है। हमारा मुख्य उद्देश्य भारतीय खुदरा निवेशकों (Retail Investors) को बिना किसी फालतू शोर या पुराने डेटा के, सीधे और साफ रूप से "सिर्फ आज का लाइव GMP" और अनुमानित मुनाफा कैलकुलेटर उपलब्ध कराना है।',
     whatTitle: 'हम क्या करते हैं? (What We Do)',
     what: [
       ['सिर्फ आज का ताज़ा GMP:', 'हम पुरानी और बंद हो चुकी जानकारियों को होमपेज पर नहीं दिखाते, सिर्फ वर्तमान में चालू IPO का भाव देते हैं।'],
@@ -89,14 +89,14 @@ const hi = {
     breadcrumbHome: 'Home',
     breadcrumb: 'Privacy Policy & Disclaimer',
     title: 'Privacy Policy & Disclaimer (गोपनीयता नीति एवं अस्वीकरण)',
-    subtitle: `NaveShield (naveshield.com) — Google AdSense एवं SEBI एडवाइजरी के अनुसार नियम व शर्तें | अंतिम अपडेट: ${SITE_DATE.hi.replace(',', '')}`,
+    subtitle: `NaveShield (ipo.naveshield.com) — Google AdSense एवं SEBI एडवाइजरी के अनुसार नियम व शर्तें | अंतिम अपडेट: ${SITE_DATE.hi.replace(',', '')}`,
     sections: [
       {
         id: 'privacy',
-        title: '1. प्राइवेसी पॉलिसी (Privacy Policy - naveshield.com)',
+        title: '1. प्राइवेसी पॉलिसी (Privacy Policy - ipo.naveshield.com)',
         body: [
           'NaveShield पर हम अपने यूज़र्स की गोपनीयता का पूरा सम्मान करते हैं। हम किसी भी यूज़र का संवेदनशील व्यक्तिगत डेटा (जैसे नाम, फ़ोन नंबर, PAN, बैंक विवरण) एकत्र नहीं करते हैं। भाषा की पसंद (हिन्दी/English) केवल आपके ब्राउज़र में सेव होती है।',
-          'हमारी साइट पर Google AdSense विज्ञापनों द्वारा कुकीज़ (Cookies) और DoubleClick DART कुकीज़ का उपयोग किया जाता है ताकि यूज़र्स को उनकी रुचि और naveshield.com व अन्य वेबसाइटों पर उनकी विज़िट के अनुसार प्रासंगिक विज्ञापन दिखाए जा सकें।',
+          'हमारी साइट पर Google AdSense विज्ञापनों द्वारा कुकीज़ (Cookies) और DoubleClick DART कुकीज़ का उपयोग किया जाता है ताकि यूज़र्स को उनकी रुचि और ipo.naveshield.com व अन्य वेबसाइटों पर उनकी विज़िट के अनुसार प्रासंगिक विज्ञापन दिखाए जा सकें।',
           'यूज़र Google Ads Settings (adssettings.google.com) पर जाकर व्यक्तिगत (personalised) विज्ञापनों से ऑप्ट-आउट कर सकते हैं, या www.aboutads.info पर तीसरे पक्ष की कुकीज़ से बाहर निकल सकते हैं। आप चाहें तो अपने ब्राउज़र सेटिंग्स से कुकीज़ को डिसेबल भी कर सकते हैं।',
         ],
       },
@@ -104,7 +104,7 @@ const hi = {
         id: 'sebi',
         title: '2. SEBI वित्तीय अस्वीकरण (Financial Disclaimer)',
         body: [
-          `SEBI की ${SEBI_ADVISORY.hi} की एडवाइजरी के अनुसार, NaveShield (naveshield.com) पर प्रदर्शित IPO Grey Market Premium (GMP) पूरी तरह से अनऑफिशियल, अनरेगुलेटेड और अनुमानित डेटा है। हम SEBI पंजीकृत वित्तीय सलाहकार नहीं हैं। यहाँ दी गई जानकारी केवल शैक्षणिक और सूचनात्मक उद्देश्यों के लिए है। इसे निवेश की सिफारिश, सलाह, या गारंटीशुदा लिस्टिंग प्राइस न मानें। किसी भी IPO में निवेश करने से पहले अपने अधिकृत वित्तीय सलाहकार से परामर्श अवश्य लें।`,
+          `SEBI की ${SEBI_ADVISORY.hi} की एडवाइजरी के अनुसार, NaveShield (ipo.naveshield.com) पर प्रदर्शित IPO Grey Market Premium (GMP) पूरी तरह से अनऑफिशियल, अनरेगुलेटेड और अनुमानित डेटा है। हम SEBI पंजीकृत वित्तीय सलाहकार नहीं हैं। यहाँ दी गई जानकारी केवल शैक्षणिक और सूचनात्मक उद्देश्यों के लिए है। इसे निवेश की सिफारिश, सलाह, या गारंटीशुदा लिस्टिंग प्राइस न मानें। किसी भी IPO में निवेश करने से पहले अपने अधिकृत वित्तीय सलाहकार से परामर्श अवश्य लें।`,
         ],
       },
       {
@@ -198,7 +198,7 @@ const en: Dictionary = {
     subtitle: "A transparent, fast tracker of only today's fresh IPO grey market premium (GMP)",
     missionTitle: 'Our Mission',
     mission:
-      'NaveShield (naveshield.com) is an independent educational and informational platform. Our mission is to give Indian retail investors a clean, clutter-free view of "only today\'s live GMP" along with an instant estimated profit calculator, without noise or stale data.',
+      'NaveShield (ipo.naveshield.com) is an independent educational and informational platform. Our mission is to give Indian retail investors a clean, clutter-free view of "only today\'s live GMP" along with an instant estimated profit calculator, without noise or stale data.',
     whatTitle: 'What We Do',
     what: [
       ["Only today's fresh GMP:", "We don't show old or closed IPOs on the home page, only the prices of IPOs that are currently live."],
@@ -218,14 +218,14 @@ const en: Dictionary = {
     breadcrumbHome: 'Home',
     breadcrumb: 'Privacy Policy & Disclaimer',
     title: 'Privacy Policy & Disclaimer',
-    subtitle: `NaveShield (naveshield.com) — Terms as per Google AdSense and SEBI advisory | Last updated: ${SITE_DATE.en}`,
+    subtitle: `NaveShield (ipo.naveshield.com) — Terms as per Google AdSense and SEBI advisory | Last updated: ${SITE_DATE.en}`,
     sections: [
       {
         id: 'privacy',
-        title: '1. Privacy Policy (naveshield.com)',
+        title: '1. Privacy Policy (ipo.naveshield.com)',
         body: [
           'At NaveShield we fully respect the privacy of our users. We do not collect any sensitive personal data (such as name, phone number, PAN or bank details). Your language choice (Hindi/English) is stored only in your own browser.',
-          'Google AdSense ads on this site use cookies, including the DoubleClick DART cookie, to serve relevant ads based on your interests and your visits to naveshield.com and other websites.',
+          'Google AdSense ads on this site use cookies, including the DoubleClick DART cookie, to serve relevant ads based on your interests and your visits to ipo.naveshield.com and other websites.',
           'You can opt out of personalised advertising at Google Ads Settings (adssettings.google.com), or opt out of third-party vendor cookies at www.aboutads.info. You can also disable cookies in your browser settings.',
         ],
       },
@@ -233,7 +233,7 @@ const en: Dictionary = {
         id: 'sebi',
         title: '2. SEBI Financial Disclaimer',
         body: [
-          `As per SEBI's advisory of ${SEBI_ADVISORY.en}, the IPO Grey Market Premium (GMP) shown on NaveShield (naveshield.com) is completely unofficial, unregulated and estimated data. We are not a SEBI-registered financial advisor. The information here is for educational and informational purposes only. Do not treat it as an investment recommendation, advice, or a guaranteed listing price. Always consult your authorised financial advisor before investing in any IPO.`,
+          `As per SEBI's advisory of ${SEBI_ADVISORY.en}, the IPO Grey Market Premium (GMP) shown on NaveShield (ipo.naveshield.com) is completely unofficial, unregulated and estimated data. We are not a SEBI-registered financial advisor. The information here is for educational and informational purposes only. Do not treat it as an investment recommendation, advice, or a guaranteed listing price. Always consult your authorised financial advisor before investing in any IPO.`,
         ],
       },
       {

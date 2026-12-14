@@ -14,7 +14,7 @@ export function PrivacyContent() {
       sideCard={
         <>
           <p className="font-semibold text-ink">{pp.sideTitle}</p>
-          <p className="mt-1 text-slate-600">naveshield.com</p>
+          <p className="mt-1 text-slate-600">ipo.naveshield.com</p>
         </>
       }
     >

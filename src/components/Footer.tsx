@@ -15,7 +15,7 @@ export function Footer() {
   ];
   return (
     <footer className="mt-8 bg-ink px-4 py-4 text-center text-sm text-slate-300">
-      <span>© 2026 NaveShield (naveshield.com)</span>
+      <span>© 2026 NaveShield (ipo.naveshield.com)</span>
       {links.map((l) => (
         <span key={l.label}>
           <span className="mx-2 text-slate-500">|</span>

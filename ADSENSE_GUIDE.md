@@ -1,4 +1,4 @@
-# Google AdSense Setup Guide — NaveShield (naveshield.com)
+# Google AdSense Setup Guide — NaveShield (ipo.naveshield.com)
 
 Everything AdSense-related is controlled from **one file**: `src/config/adsense.ts`.
 You never paste raw `<script>` tags into pages. The site injects them for you.
@@ -17,8 +17,8 @@ You never paste raw `<script>` tags into pages. The site injects them for you.
 
 ## Step 1: Apply for AdSense (before approval)
 
-1. Deploy the site to `naveshield.com` (see README.md). The Privacy Policy, About and Contact pages that AdSense reviewers look for already exist.
-2. Sign up at https://adsense.google.com and add the site `naveshield.com`.
+1. Deploy the site to `ipo.naveshield.com` (see README.md). The Privacy Policy, About and Contact pages that AdSense reviewers look for already exist.
+2. Sign up at https://adsense.google.com and add the site `ipo.naveshield.com`.
 3. AdSense shows a code snippet like this:
    ```html
    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456" crossorigin="anonymous"></script>
@@ -71,6 +71,6 @@ export const AD_SLOTS = {
 
 ## Policy checklist
 - [x] Privacy Policy with the Google / DoubleClick DART cookie disclosure and opt-out links (`/privacy-policy`)
-- [x] About and Contact (`/about`, `contact@naveshield.com`)
+- [x] About and Contact (`/about`, `contact@ipo.naveshield.com`)
 - [x] Clear financial disclaimer (not investment advice, SEBI 23 Nov 2026 advisory)
 - [ ] Optional for EEA/UK visitors: enable Google's consent message (AdSense → Privacy & messaging)

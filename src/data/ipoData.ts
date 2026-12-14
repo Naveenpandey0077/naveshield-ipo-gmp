@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- *  NaveShield (naveshield.com) — SINGLE SOURCE OF TRUTH FOR ALL IPO DATA
+ *  NaveShield (ipo.naveshield.com) — SINGLE SOURCE OF TRUTH FOR ALL IPO DATA
  * ============================================================================
  */
 
@@ -135,8 +135,8 @@ export const sidebarNotes = {
   },
 };
 
-export const CONTACT_EMAIL = 'contact@naveshield.com';
-export const SITE_URL = 'https://naveshield.com';
+export const CONTACT_EMAIL = 'contact@ipo.naveshield.com';
+export const SITE_URL = 'https://ipo.naveshield.com';
 
 // ----------------------------------------------------------------------------
 // Derived values (do not edit)

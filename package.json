@@ -2,7 +2,7 @@
   "name": "naveshield-ipo-gmp",
   "version": "1.0.0",
   "private": true,
-  "description": "NaveShield (naveshield.com) - Live IPO GMP Today tracker. Next.js static export for Cloudflare Pages.",
+  "description": "NaveShield (ipo.naveshield.com) - Live IPO GMP Today tracker. Next.js static export for Cloudflare Pages.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
