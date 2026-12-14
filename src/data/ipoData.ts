@@ -33,10 +33,10 @@ export interface PastIpo {
 
 /** Date shown in the tagline, headings and table header. */
 export const SITE_DATE = {
-  iso: '2026-12-14',
-  short: '14 Dec',
-  en: '14 Dec 2026',
-  hi: '14 दिसंबर, 2026',
+  iso: '2026-12-15',
+  short: '15 Dec',
+  en: '15 Dec 2026',
+  hi: '15 दिसंबर, 2026',
 };
 
 /** SEBI advisory date referenced across the site. */
@@ -49,7 +49,7 @@ export const todayIpos: TodayIpo[] = [
     price: 13,
     lotSize: 1153,
     gmp: 0.3,
-    status: 'Open',
+    status: 'ClosingToday',
     closeDate: '2026-12-15'
   },
   {
@@ -58,17 +58,8 @@ export const todayIpos: TodayIpo[] = [
     price: 127,
     lotSize: 118,
     gmp: 58,
-    status: 'Open',
-    closeDate: '2026-12-15'
-  },
-  {
-    id: 'lalbaba-engineering',
-    name: 'Lalbaba Engineering IPO',
-    price: 422,
-    lotSize: 35,
-    gmp: 85,
     status: 'ClosingToday',
-    closeDate: '2026-12-14'
+    closeDate: '2026-12-15'
   }
 ];
 
