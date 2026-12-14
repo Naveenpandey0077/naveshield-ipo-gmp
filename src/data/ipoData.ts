@@ -130,12 +130,12 @@ export const sidebarNotes = {
     en: 'Lalbaba Engineering IPO closes today; OYO and Atomberg remain open till tomorrow (15 Dec).',
   },
   past: {
-    hi: 'पिछले 3 महीनों (90 दिनों) में लिस्ट हुए प्रमुख IPO का वास्तविक रिटर्न रिकॉर्ड।',
-    en: 'Actual listing return record of major IPOs listed in the last 3 months (90 days).',
+    hi: 'पिछले 2 महीनों (60 दिनों) में लिस्ट हुए प्रमुख IPO का वास्तविक रिटर्न रिकॉर्ड।',
+    en: 'Actual listing return record of major IPOs listed in the last 2 months (60 days).',
   },
 };
 
-export const CONTACT_EMAIL = 'contact@ipo.naveshield.com';
+export const CONTACT_EMAIL = 'info@naveshield.com';
 export const SITE_URL = 'https://ipo.naveshield.com';
 
 // ----------------------------------------------------------------------------

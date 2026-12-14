@@ -71,6 +71,6 @@ export const AD_SLOTS = {
 
 ## Policy checklist
 - [x] Privacy Policy with the Google / DoubleClick DART cookie disclosure and opt-out links (`/privacy-policy`)
-- [x] About and Contact (`/about`, `contact@ipo.naveshield.com`)
+- [x] About and Contact (`/about`, `info@naveshield.com`)
 - [x] Clear financial disclaimer (not investment advice, SEBI 23 Nov 2026 advisory)
 - [ ] Optional for EEA/UK visitors: enable Google's consent message (AdSense → Privacy & messaging)
