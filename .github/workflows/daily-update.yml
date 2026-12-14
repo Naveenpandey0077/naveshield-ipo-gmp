@@ -2,9 +2,11 @@ name: Daily IPO Auto Update
 
 on:
   schedule:
-    # 21:30 UTC = रोज़ सुबह 3:00 AM IST (इसके बाद स्क्रिप्ट 0–179 मिनट का रैंडम डिले लेकर 3:00–6:00 AM IST के बीच अपडेट करेगी)
-    - cron: '30 21 * * *'
-  workflow_dispatch: # GitHub Actions टैब से कभी भी मैन्युअली चलाने के लिए
+    # 1) 18:35 UTC = रोज़ रात 12:05 AM IST (सिर्फ़ तारीख, क्लोज़िंग स्टेटस और 60-दिन क्लीनअप के लिए — बिना AI कॉल के)
+    - cron: '35 18 * * *'
+    # 2) 00:30 UTC = रोज़ सुबह 6:00 AM IST (Gemini AI + Google Search से ताज़ा IPO और GMP डेटा लाने के लिए)
+    - cron: '30 0 * * *'
+  workflow_dispatch: # GitHub Actions टैब से कभी भी मैन्युअली चलाने के लिए (पूरा AI अपडेट चलेगा)
 
 permissions:
   contents: write
@@ -21,7 +23,10 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Run daily IPO update and 60-day cleanup
+      - name: Run daily IPO update
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
         run: node scripts/auto-update.mjs
 
       - name: Commit and push updated data
