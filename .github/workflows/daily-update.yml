@@ -1,0 +1,32 @@
+name: Daily IPO Auto Update
+
+on:
+  schedule:
+    # 21:30 UTC = रोज़ सुबह 3:00 AM IST (इसके बाद स्क्रिप्ट 0–179 मिनट का रैंडम डिले लेकर 3:00–6:00 AM IST के बीच अपडेट करेगी)
+    - cron: '30 21 * * *'
+  workflow_dispatch: # GitHub Actions टैब से कभी भी मैन्युअली चलाने के लिए
+
+permissions:
+  contents: write
+
+jobs:
+  update-ipo-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run daily IPO update and 60-day cleanup
+        run: node scripts/auto-update.mjs
+
+      - name: Commit and push updated data
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add src/data/ipoData.ts
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update IPO data" && git push)
