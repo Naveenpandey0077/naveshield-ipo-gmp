@@ -33,35 +33,16 @@ export interface PastIpo {
 
 /** Date shown in the tagline, headings and table header. */
 export const SITE_DATE = {
-  iso: '2026-12-15',
-  short: '15 Dec',
-  en: '15 Dec 2026',
-  hi: '15 दिसंबर, 2026',
+  iso: '2026-12-16',
+  short: '16 Dec',
+  en: '16 Dec 2026',
+  hi: '16 दिसंबर, 2026',
 };
 
 /** SEBI advisory date referenced across the site. */
 export const SEBI_ADVISORY = { en: '23 Nov 2026', hi: '23 नवंबर 2026' };
 
-export const todayIpos: TodayIpo[] = [
-  {
-    id: 'oravel-stays-oyo',
-    name: 'Oravel Stays (OYO) IPO',
-    price: 13,
-    lotSize: 1153,
-    gmp: 0.3,
-    status: 'ClosingToday',
-    closeDate: '2026-12-15'
-  },
-  {
-    id: 'atomberg-technologies',
-    name: 'Atomberg Technologies IPO',
-    price: 127,
-    lotSize: 118,
-    gmp: 58,
-    status: 'ClosingToday',
-    closeDate: '2026-12-15'
-  }
-];
+export const todayIpos: TodayIpo[] = [];
 
 export const pastIpos: PastIpo[] = [
   {
