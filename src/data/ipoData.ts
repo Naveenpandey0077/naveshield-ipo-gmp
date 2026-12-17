@@ -50,10 +50,10 @@ export interface PastIpo {
 
 /** Date shown in the tagline, headings and table header. */
 export const SITE_DATE = {
-  iso: '2026-12-17',
-  short: '17 Dec',
-  en: '17 Dec 2026',
-  hi: '17 दिसंबर, 2026',
+  iso: '2026-12-18',
+  short: '18 Dec',
+  en: '18 Dec 2026',
+  hi: '18 दिसंबर, 2026',
 };
 
 /** SEBI advisory date referenced across the site. */
@@ -66,8 +66,8 @@ export const todayIpos: TodayIpo[] = [
     price: 72,
     lotSize: 208,
     gmp: 6,
-    status: 'Open',
-    closeDate: '2026-12-18',
+    status: 'ClosingToday',
+    closeDate: '2026-12-18'
   },
   {
     id: 'svatantra-microfin',
@@ -75,8 +75,8 @@ export const todayIpos: TodayIpo[] = [
     price: 110,
     lotSize: 136,
     gmp: 1,
-    status: 'Open',
-    closeDate: '2026-12-18',
+    status: 'ClosingToday',
+    closeDate: '2026-12-18'
   },
   {
     id: 'carlsberg-india',
@@ -85,8 +85,8 @@ export const todayIpos: TodayIpo[] = [
     lotSize: 35,
     gmp: 0,
     status: 'Open',
-    closeDate: '2026-12-21',
-  },
+    closeDate: '2026-12-21'
+  }
 ];
 
 export const upcomingIpos: UpcomingIpo[] = [
@@ -109,7 +109,7 @@ export const pastIpos: PastIpo[] = [
     issuePrice: 140,
     finalGmp: 22,
     listingPrice: 165,
-    listingDate: '2026-12-10',
+    listingDate: '2026-12-10'
   },
   {
     id: 'milestone-gears',
@@ -117,7 +117,7 @@ export const pastIpos: PastIpo[] = [
     issuePrice: 285,
     finalGmp: 48,
     listingPrice: 340,
-    listingDate: '2026-12-04',
+    listingDate: '2026-12-04'
   },
   {
     id: 'encube-ethicals',
@@ -125,7 +125,7 @@ export const pastIpos: PastIpo[] = [
     issuePrice: 610,
     finalGmp: 85,
     listingPrice: 705,
-    listingDate: '2026-11-26',
+    listingDate: '2026-11-26'
   },
   {
     id: 'vishwas-refoils',
@@ -133,7 +133,7 @@ export const pastIpos: PastIpo[] = [
     issuePrice: 95,
     finalGmp: -4,
     listingPrice: 89,
-    listingDate: '2026-11-18',
+    listingDate: '2026-11-18'
   },
   {
     id: 'foodlink-fb',
@@ -141,7 +141,7 @@ export const pastIpos: PastIpo[] = [
     issuePrice: 320,
     finalGmp: 40,
     listingPrice: 368,
-    listingDate: '2026-11-06',
+    listingDate: '2026-11-06'
   },
   {
     id: 'shreeji-global',
@@ -149,8 +149,8 @@ export const pastIpos: PastIpo[] = [
     issuePrice: 175,
     finalGmp: 12,
     listingPrice: 184,
-    listingDate: '2026-10-22',
-  },
+    listingDate: '2026-10-22'
+  }
 ];
 
 /** Right-sidebar info cards (Hindi + English). */
