@@ -50,34 +50,16 @@ export interface PastIpo {
 
 /** Date shown in the tagline, headings and table header. */
 export const SITE_DATE = {
-  iso: '2026-12-18',
-  short: '18 Dec',
-  en: '18 Dec 2026',
-  hi: '18 दिसंबर, 2026',
+  iso: '2026-12-19',
+  short: '19 Dec',
+  en: '19 Dec 2026',
+  hi: '19 दिसंबर, 2026',
 };
 
 /** SEBI advisory date referenced across the site. */
 export const SEBI_ADVISORY = { en: '23 Nov 2026', hi: '23 नवंबर 2026' };
 
 export const todayIpos: TodayIpo[] = [
-  {
-    id: 'sillverton-industries',
-    name: 'Sillverton Industries IPO',
-    price: 72,
-    lotSize: 208,
-    gmp: 6,
-    status: 'ClosingToday',
-    closeDate: '2026-12-18'
-  },
-  {
-    id: 'svatantra-microfin',
-    name: 'Svatantra Microfin IPO',
-    price: 110,
-    lotSize: 136,
-    gmp: 1,
-    status: 'ClosingToday',
-    closeDate: '2026-12-18'
-  },
   {
     id: 'carlsberg-india',
     name: 'Carlsberg India IPO',
