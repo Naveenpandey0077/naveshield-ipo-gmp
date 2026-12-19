@@ -50,10 +50,10 @@ export interface PastIpo {
 
 /** Date shown in the tagline, headings and table header. */
 export const SITE_DATE = {
-  iso: '2026-12-19',
-  short: '19 Dec',
-  en: '19 Dec 2026',
-  hi: '19 दिसंबर, 2026',
+  iso: '2026-12-20',
+  short: '20 Dec',
+  en: '20 Dec 2026',
+  hi: '20 दिसंबर, 2026',
 };
 
 /** SEBI advisory date referenced across the site. */
