@@ -137,8 +137,8 @@ function extractJson(text) {
 
 // Google retires Gemini model names over time. On a 404 we try the next one.
 // (20 Dec 2026: gemini-2.5-flash started returning 404 "no longer available to new users".)
-const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'].filter(Boolean);
-
+// const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'].filter(Boolean);
+const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.5-flash'].filter(Boolean);
 async function callModel(model, apiKey, prompt) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
   const res = await fetch(url, {
@@ -161,6 +161,9 @@ async function callModel(model, apiKey, prompt) {
   return extractJson(text);
 }
 
+// Single-attempt per model; stop immediately on 429 quota exhaustion
+
+
 async function askGemini(prompt) {
   if (process.env.MOCK_AI_FILE) return JSON.parse(fs.readFileSync(process.env.MOCK_AI_FILE, 'utf8'));
   const apiKey = process.env.GEMINI_API_KEY;
@@ -170,21 +173,23 @@ async function askGemini(prompt) {
   }
   let lastErr;
   for (const model of [...new Set(MODELS)]) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const answer = await callModel(model, apiKey, prompt);
-        console.log(`Gemini answer from ${model}.`);
-        return answer;
-      } catch (err) {
-        lastErr = err;
-        console.warn(`${err.message}`);
-        if (err.status === 404 || err.status === 400) break; // model gone or unsupported → next model
-        await new Promise((r) => setTimeout(r, attempt * 5000));
+    try {
+      const answer = await callModel(model, apiKey, prompt);
+      console.log(`Gemini answer from ${model}.`);
+      return answer;
+    } catch (err) {
+      lastErr = err;
+      console.warn(`${err.message}`);
+      if (err.status === 429) {
+        console.log('::warning::Gemini 429 quota reached → stopping retries to preserve quota.');
+        return null; // Existing data safe rahega, baar-baar API hit nahi hogi
       }
+      if (err.status === 404 || err.status === 400) continue; // Try next model
     }
   }
   throw lastErr;
 }
+
 
 // ---------------------------------------------------------------------------
 // Merge
