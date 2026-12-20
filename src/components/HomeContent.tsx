@@ -8,7 +8,7 @@ import {
   lotProfit,
   sidebarNotes,
   todayIpos,
-  type IpoStatus,
+  type TodayIpo,
 } from '@/data/ipoData';
 import { AdSlot } from './AdSlot';
 import { useLang } from './LanguageProvider';
@@ -18,29 +18,32 @@ import { fmtDate, inr, pct, signedInr } from './format';
 const MIN_LOTS = 1;
 const MAX_LOTS = 50;
 
-function formatGmpValue(val: number) {
+function formatGmpValue(val: number | null) {
+  if (val === null) return '—';
   if (Number.isInteger(val)) return signedInr(val);
   const sign = val > 0 ? '+' : val < 0 ? '-' : '';
   return `${sign}₹${Math.abs(val).toFixed(2)}`;
 }
 
-function StatusPill({
-  status,
-  label,
-}: {
-  status: IpoStatus;
-  label?: string;
-}) {
-  // ClosingToday भी असल में Open ही है, इसलिए Status कॉलम में एक समान हरा Open दिखेगा
-  const isOpenLike = status === 'Open' || status === 'ClosingToday';
-  const cls = isOpenLike ? 'bg-gain text-white' : 'bg-blue-600 text-white';
-
+function StatusPill({ label }: { label: string }) {
+  // Today पेज पर सिर्फ ओपन IPO हैं (ClosingToday भी Open ही है), इसलिए हमेशा हरा Open
   return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-3 py-0.5 text-xs font-semibold ${cls}`}>
-      {label ?? 'Open'}
+    <span className="inline-block whitespace-nowrap rounded-full bg-gain px-3 py-0.5 text-xs font-semibold text-white">
+      {label}
     </span>
   );
 }
+
+function SmeTag({ ipo }: { ipo: TodayIpo }) {
+  if (ipo.category !== 'SME') return null;
+  return (
+    <span className="mt-0.5 inline-block w-fit rounded border border-slate-300 bg-slate-100 px-1.5 py-px text-[10px] font-semibold leading-tight text-slate-700">
+      SME
+    </span>
+  );
+}
+
+const gmpCls = (v: number | null) => (v === null ? 'text-slate-500' : v >= 0 ? 'text-gain' : 'text-loss');
 
 function ClosingTag({ lang }: { lang: 'hi' | 'en' }) {
   return (
@@ -55,14 +58,8 @@ export function HomeContent() {
   const { t, lang } = useLang();
   const h = t.home;
 
-  // जिसकी क्लोजिंग डेट सबसे पहले (आज या नज़दीक) है, वह सबसे ऊपर रहेगा
-  const sortedIpos = useMemo(() => {
-    return [...todayIpos].sort((a, b) => {
-      const da = a.closeDate ?? '9999-12-31';
-      const db = b.closeDate ?? '9999-12-31';
-      return da.localeCompare(db);
-    });
-  }, []);
+  // ipoData पहले से क्लोजिंग डेट के हिसाब से sorted है (सबसे पहले बंद होने वाला ऊपर)
+  const sortedIpos = todayIpos;
 
   const [selectedId, setSelectedId] = useState(sortedIpos[0]?.id ?? '');
   const [lotsInput, setLotsInput] = useState('1');
@@ -125,12 +122,12 @@ export function HomeContent() {
           <div
             aria-live="polite"
             className={`mt-3 rounded-lg border px-3 py-2 text-sm font-medium ${
-              selected.gmp >= 0 ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-red-300 bg-red-50 text-red-900'
+              (selected.gmp ?? 0) >= 0 ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-red-300 bg-red-50 text-red-900'
             }`}
           >
             {h.totalInvest} <strong>{inr(lotInvestment(selected, lots))}</strong> | {h.gmp}{' '}
             <strong>{formatGmpValue(selected.gmp)}</strong> | {h.estProfit}{' '}
-            <strong className={selected.gmp >= 0 ? 'text-gain' : 'text-loss'}>
+            <strong className={(selected.gmp ?? 0) >= 0 ? 'text-gain' : 'text-loss'}>
               {signedInr(Math.round(lotProfit(selected, lots)))} ({pct(gmpPercent(selected))} {h.listingGain})
             </strong>
           </div>
@@ -145,25 +142,23 @@ export function HomeContent() {
               <div className="flex flex-col leading-tight">
                 <span className="font-semibold text-ink">{i.name}</span>
                 {i.status === 'ClosingToday' && <ClosingTag lang={lang} />}
+                <SmeTag ipo={i} />
               </div>
-              <StatusPill
-                status={i.status}
-                label={i.status === 'ClosingToday' ? h.status.Open : h.status[i.status as 'Open' | 'Upcoming']}
-              />
+              <StatusPill label={h.status.Open} />
             </div>
             <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
               <dt className="text-slate-500">{h.cols.price}</dt>
               <dd className="text-right">{inr(i.price)}</dd>
               <dt className="text-slate-500">{h.cols.gmp}</dt>
-              <dd className={`text-right ${i.gmp >= 0 ? 'text-gain' : 'text-loss'}`}>
-                {formatGmpValue(i.gmp)} ({pct(gmpPercent(i), 0)})
+              <dd className={`text-right ${gmpCls(i.gmp)}`}>
+                {formatGmpValue(i.gmp)}{i.gmp !== null && ` (${pct(gmpPercent(i), 0)})`}
               </dd>
               <dt className="text-slate-500">{h.cols.listing}</dt>
-              <dd className="text-right">{inr(estListingPrice(i))}</dd>
+              <dd className="text-right">{i.gmp === null ? '—' : inr(estListingPrice(i))}</dd>
               <dt className="text-slate-500">{h.cols.profit}</dt>
-              <dd className="text-right font-semibold">{signedInr(Math.round(lotProfit(i)))}</dd>
+              <dd className="text-right font-semibold">{i.gmp === null ? '—' : signedInr(Math.round(lotProfit(i)))}</dd>
               <dt className="text-slate-500">{closeDateLabel}</dt>
-              <dd className="text-right font-medium text-slate-700">{i.closeDate ? fmtDate(i.closeDate) : '—'}</dd>
+              <dd className="text-right font-medium text-slate-700">{fmtDate(i.closeDate)}</dd>
             </dl>
           </li>
         ))}
@@ -198,20 +193,18 @@ export function HomeContent() {
                   <div className="flex flex-col leading-tight">
                     <span className="font-medium text-ink">{i.name}</span>
                     {i.status === 'ClosingToday' && <ClosingTag lang={lang} />}
+                <SmeTag ipo={i} />
                   </div>
                 </td>
                 <td className="px-3 py-2.5 text-right">{inr(i.price)}</td>
-                <td className={`px-3 py-2.5 text-right ${i.gmp >= 0 ? 'text-gain' : 'text-loss'}`}>
-                  {formatGmpValue(i.gmp)} ({pct(gmpPercent(i), 0)})
+                <td className={`px-3 py-2.5 text-right ${gmpCls(i.gmp)}`}>
+                  {formatGmpValue(i.gmp)}{i.gmp !== null && ` (${pct(gmpPercent(i), 0)})`}
                 </td>
-                <td className="px-3 py-2.5 text-right">{inr(estListingPrice(i))}</td>
-                <td className="px-3 py-2.5 text-right">{signedInr(Math.round(lotProfit(i)))}</td>
-                <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">{i.closeDate ? fmtDate(i.closeDate) : '—'}</td>
+                <td className="px-3 py-2.5 text-right">{i.gmp === null ? '—' : inr(estListingPrice(i))}</td>
+                <td className="px-3 py-2.5 text-right">{i.gmp === null ? '—' : signedInr(Math.round(lotProfit(i)))}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">{fmtDate(i.closeDate)}</td>
                 <td className="px-3 py-2.5 text-center">
-                  <StatusPill
-                    status={i.status}
-                    label={i.status === 'ClosingToday' ? h.status.Open : h.status[i.status as 'Open' | 'Upcoming']}
-                  />
+                  <StatusPill label={h.status.Open} />
                 </td>
               </tr>
             ))}
