@@ -115,7 +115,7 @@ function buildPrompt(today, pendingListing) {
   return `Today's date in India (IST) is ${today}.
 Use Google Search to find Indian IPOs (NSE/BSE Mainboard and SME, including InvITs/REITs) in these 3 groups:
   A) OPEN today: open date <= ${today} <= close date.
-  B) UPCOMING: open date announced and after ${today} (up to ${addDays(today, 30)}).
+  B) UPCOMING: open date announced and after ${today} (up to ${addDays(today, 15)}).
   C) RECENTLY CLOSED: close date between ${addDays(today, -15)} and ${addDays(today, -1)}, with listing date and actual listing price if already listed.
 ${pendingListing.length ? `Also report listing date and listing price for these IPOs if they have listed: ${pendingListing.join(', ')}.` : ''}
 
