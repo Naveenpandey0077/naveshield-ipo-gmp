@@ -8,7 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = SITE_DATE.iso;
   return [
     { url: `${SITE_URL}/`, lastModified, changeFrequency: 'daily', priority: 1 },
-    { url: `${SITE_URL}/past-ipo/`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/upcoming-ipo/`, lastModified, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/past-ipo/`, lastModified, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE_URL}/about/`, lastModified, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/privacy-policy/`, lastModified, changeFrequency: 'yearly', priority: 0.3 },
   ];

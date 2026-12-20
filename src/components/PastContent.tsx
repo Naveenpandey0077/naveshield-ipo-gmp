@@ -8,9 +8,37 @@ import { CautionCard, PageHeading, PageShell } from './PageShell';
 import { fmtDate, inr, pct, signedInr } from './format';
 
 const PAGE_SIZE = 6;
-const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
-type MonthKey = '2026-12' | '2026-11' | '2026-10' | 'all';
-type StatusKey = 'all' | 'gain' | 'discount';
+type MonthKey = string; // 'YYYY-MM' or 'all'
+type StatusKey = 'all' | 'gain' | 'discount' | 'pending';
+
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS_HI = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+
+/** This month and the 2 before it (covers the 60-day window), from SITE_DATE. */
+function monthKeys(): string[] {
+  const [y, m] = SITE_DATE.iso.split('-').map(Number);
+  return [0, 1, 2].map((back) => {
+    const d = new Date(Date.UTC(y, m - 1 - back, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  });
+}
+const monthLabel = (key: string, lang: 'hi' | 'en') => {
+  const [y, m] = key.split('-').map(Number);
+  return `${(lang === 'hi' ? MONTHS_HI : MONTHS_EN)[m - 1]} ${y}`;
+};
+
+const gmpCls = (v: number | null) => (v === null ? 'text-slate-500' : v >= 0 ? 'text-gain' : 'text-loss');
+
+function ReturnBadge({ ret, label }: { ret: number | null; label: string }) {
+  if (ret === null) {
+    return <span className="inline-block whitespace-nowrap rounded-full bg-slate-500 px-2.5 py-0.5 text-xs font-semibold text-white">{label}</span>;
+  }
+  return (
+    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${ret >= 0 ? 'bg-gain' : 'bg-loss'}`}>
+      {pct(ret)} ({label})
+    </span>
+  );
+}
 
 /** Page numbers with ellipsis: 1 2 3 4 … 12 */
 function pageList(current: number, total: number): (number | '…')[] {
@@ -25,7 +53,7 @@ function pageList(current: number, total: number): (number | '…')[] {
   return out;
 }
 
-/** Page 2 — Past IPO (/past-ipo). Strictly shows IPOs listed within the last 2 months (60 days). */
+/** Page 3 — Past IPO (/past-ipo). IPOs closed or listed in the last 60 days (window applied in ipoData). */
 export function PastContent() {
   const { t, lang } = useLang();
   const p = t.past;
@@ -36,20 +64,15 @@ export function PastContent() {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const refTime = new Date(`${SITE_DATE.iso}T00:00:00Z`).getTime();
-    const cutoffTime = refTime - SIXTY_DAYS_MS;
-
-    return [...pastIpos]
-      .filter((r) => {
-        const listedTime = new Date(`${r.listingDate}T00:00:00Z`).getTime();
-        return Number.isFinite(listedTime) && listedTime >= cutoffTime && listedTime <= refTime;
-      })
-      .sort((a, b) => b.listingDate.localeCompare(a.listingDate))
+    return pastIpos
       .filter((r) => !q || r.name.toLowerCase().includes(q))
-      .filter((r) => month === 'all' || r.listingDate.startsWith(month))
+      .filter((r) => month === 'all' || r.date.startsWith(month))
       .filter((r) => {
         const ret = listingReturn(r);
-        return status === 'all' || (status === 'gain' ? ret >= 0 : ret < 0);
+        if (status === 'all') return true;
+        if (status === 'pending') return ret === null;
+        if (ret === null) return false;
+        return status === 'gain' ? ret >= 0 : ret < 0;
       });
   }, [query, month, status]);
 
@@ -59,6 +82,7 @@ export function PastContent() {
 
   const tag = (r: PastIpo) => {
     const ret = listingReturn(r);
+    if (ret === null) return p.tags.pending;
     if (ret < 0) return p.tags.discount;
     if (ret >= 50) return p.tags.bumper;
     if (ret < 5) return p.tags.normal;
@@ -100,14 +124,15 @@ export function PastContent() {
           />
         </label>
         <select aria-label="Month" value={month} onChange={(e) => resetPage(setMonth)(e.target.value as MonthKey)} className={selectCls}>
-          {(['2026-12', '2026-11', '2026-10', 'all'] as const).map((m) => (
+          {monthKeys().map((m) => (
             <option key={m} value={m}>
-              {p.months[m]}
+              {monthLabel(m, lang)}
             </option>
           ))}
+          <option value="all">{p.monthAll}</option>
         </select>
         <select aria-label="Status" value={status} onChange={(e) => resetPage(setStatus)(e.target.value as StatusKey)} className={selectCls}>
-          {(['all', 'gain', 'discount'] as const).map((s) => (
+          {(['all', 'gain', 'discount', 'pending'] as const).map((s) => (
             <option key={s} value={s}>
               {p.statusFilter[s]}
             </option>
@@ -123,19 +148,17 @@ export function PastContent() {
             <li key={r.id} className="rounded-xl border border-line bg-white p-3 text-sm shadow-sm">
               <div className="mb-2 flex items-start justify-between gap-2">
                 <span className="font-semibold text-ink">{r.name}</span>
-                <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${ret >= 0 ? 'bg-gain' : 'bg-loss'}`}>
-                  {pct(ret)} ({tag(r)})
-                </span>
+                <ReturnBadge ret={ret} label={tag(r)} />
               </div>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
                 <dt className="text-slate-500">{p.cols.issue}</dt>
                 <dd className="text-right">{inr(r.issuePrice)}</dd>
                 <dt className="text-slate-500">{p.cols.gmp}</dt>
-                <dd className={`text-right ${r.finalGmp >= 0 ? 'text-gain' : 'text-loss'}`}>{signedInr(r.finalGmp)}</dd>
+                <dd className={`text-right ${gmpCls(r.finalGmp)}`}>{r.finalGmp === null ? '—' : signedInr(r.finalGmp)}</dd>
                 <dt className="text-slate-500">{p.cols.listing}</dt>
-                <dd className="text-right">{inr(r.listingPrice)}</dd>
-                <dt className="text-slate-500">{p.cols.date}</dt>
-                <dd className="text-right">{fmtDate(r.listingDate)}</dd>
+                <dd className="text-right">{r.listingPrice === null ? p.notListed : inr(r.listingPrice)}</dd>
+                <dt className="text-slate-500">{r.listed ? p.cols.date : p.cols.closed}</dt>
+                <dd className="text-right">{fmtDate(r.date)}</dd>
               </dl>
             </li>
           );
@@ -170,14 +193,15 @@ export function PastContent() {
                 <tr key={r.id} className="border-b border-line last:border-0 hover:bg-slate-50">
                   <td className="whitespace-nowrap px-3 py-2.5">{r.name}</td>
                   <td className="px-3 py-2.5 text-right">{inr(r.issuePrice)}</td>
-                  <td className={`px-3 py-2.5 text-right ${r.finalGmp >= 0 ? 'text-gain' : 'text-loss'}`}>{signedInr(r.finalGmp)}</td>
-                  <td className="px-3 py-2.5 text-right">{inr(r.listingPrice)}</td>
+                  <td className={`px-3 py-2.5 text-right ${gmpCls(r.finalGmp)}`}>{r.finalGmp === null ? '—' : signedInr(r.finalGmp)}</td>
+                  <td className="px-3 py-2.5 text-right">{r.listingPrice === null ? p.notListed : inr(r.listingPrice)}</td>
                   <td className="px-3 py-2.5 text-right">
-                    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${ret >= 0 ? 'bg-gain' : 'bg-loss'}`}>
-                      {pct(ret)} ({tag(r)})
-                    </span>
+                    <ReturnBadge ret={ret} label={tag(r)} />
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2.5">{fmtDate(r.listingDate)}</td>
+                  <td className="whitespace-nowrap px-3 py-2.5">
+                    {fmtDate(r.date)}
+                    {!r.listed && <span className="block text-[11px] text-slate-500">{p.cols.closed}</span>}
+                  </td>
                 </tr>
               );
             })}

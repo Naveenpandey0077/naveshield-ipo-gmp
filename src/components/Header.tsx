@@ -8,6 +8,7 @@ import { useLang } from './LanguageProvider';
 
 const NAV = [
   { href: '/', key: 'today' },
+  { href: '/upcoming-ipo', key: 'upcoming' },
   { href: '/past-ipo', key: 'past' },
   { href: '/about', key: 'about' },
 ] as const;
@@ -16,7 +17,7 @@ export function Header() {
   const { t, toggle, lang } = useLang();
   const raw = usePathname() || '/';
   const path = raw.length > 1 ? raw.replace(/\/$/, '') : raw;
-  // Only these three routes highlight a tab. /privacy-policy (and anything else) highlights NONE.
+  // Only these four routes highlight a tab. /privacy-policy (and anything else) highlights NONE.
   const active = NAV.find((n) => n.href === path)?.href;
 
   return (
@@ -39,7 +40,7 @@ export function Header() {
                   <Link
                     href={n.href}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`flex w-full items-center justify-center px-5 py-2.5 text-sm font-medium transition-colors lg:py-0 ${
+                    className={`flex w-full items-center justify-center whitespace-nowrap px-2 py-2.5 text-xs sm:px-5 sm:text-sm font-medium transition-colors lg:py-0 ${
                       isActive ? 'bg-brand text-white' : 'text-slate-700 hover:bg-slate-100 hover:text-brand'
                     }`}
                   >

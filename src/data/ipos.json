@@ -1,0 +1,76 @@
+{
+  "siteDate": "2026-12-20",
+  "lastFetched": null,
+  "ipos": [
+    {
+      "id": "carlsberg-india",
+      "name": "Carlsberg India IPO",
+      "category": "Mainboard",
+      "price": 425,
+      "lotSize": 35,
+      "gmp": 0,
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21"
+    },
+    {
+      "id": "gujarat-victory-forgings",
+      "name": "Gujarat Victory Forgings IPO",
+      "category": "Mainboard",
+      "price": 140,
+      "lotSize": null,
+      "gmp": 22,
+      "listingPrice": 165,
+      "listingDate": "2026-12-10"
+    },
+    {
+      "id": "milestone-gears",
+      "name": "Milestone Gears IPO",
+      "category": "Mainboard",
+      "price": 285,
+      "lotSize": null,
+      "gmp": 48,
+      "listingPrice": 340,
+      "listingDate": "2026-12-04"
+    },
+    {
+      "id": "encube-ethicals",
+      "name": "Encube Ethicals IPO",
+      "category": "Mainboard",
+      "price": 610,
+      "lotSize": null,
+      "gmp": 85,
+      "listingPrice": 705,
+      "listingDate": "2026-11-26"
+    },
+    {
+      "id": "vishwas-refoils",
+      "name": "Vishwas Refoils IPO",
+      "category": "Mainboard",
+      "price": 95,
+      "lotSize": null,
+      "gmp": -4,
+      "listingPrice": 89,
+      "listingDate": "2026-11-18"
+    },
+    {
+      "id": "foodlink-fb",
+      "name": "Foodlink F&B Holdings IPO",
+      "category": "Mainboard",
+      "price": 320,
+      "lotSize": null,
+      "gmp": 40,
+      "listingPrice": 368,
+      "listingDate": "2026-11-06"
+    },
+    {
+      "id": "shreeji-global",
+      "name": "Shreeji Global FMCG IPO",
+      "category": "Mainboard",
+      "price": 175,
+      "lotSize": null,
+      "gmp": 12,
+      "listingPrice": 184,
+      "listingDate": "2026-10-22"
+    }
+  ]
+}

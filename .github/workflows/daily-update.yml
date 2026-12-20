@@ -2,18 +2,25 @@ name: Daily IPO Auto Update
 
 on:
   schedule:
-    # 1) 18:35 UTC = रोज़ रात 12:05 AM IST (सिर्फ़ तारीख, क्लोज़िंग स्टेटस और 60-दिन क्लीनअप के लिए — बिना AI कॉल के)
+    # 1) 18:35 UTC = रोज़ रात 12:05 AM IST — सिर्फ़ तारीख बदलती है (बिना AI कॉल)।
+    #    साइट तारीख के हिसाब से खुद IPO को Upcoming → Today → Past में शिफ्ट करती है,
+    #    और 60 दिन से पुराने IPO हट जाते हैं।
     - cron: '35 18 * * *'
-    # 2) 00:30 UTC = रोज़ सुबह 6:00 AM IST (Gemini AI + Google Search से ताज़ा IPO और GMP डेटा लाने के लिए)
-    - cron: '30 0 * * *'
+    # 2) 04:30 UTC = रोज़ सुबह 10:00 AM IST — Gemini AI + Google Search से ताज़ा IPO, GMP और लिस्टिंग डेटा।
+    - cron: '30 4 * * *'
   workflow_dispatch: # GitHub Actions टैब से कभी भी मैन्युअली चलाने के लिए (पूरा AI अपडेट चलेगा)
 
 permissions:
   contents: write
 
+concurrency:
+  group: ipo-auto-update
+  cancel-in-progress: false
+
 jobs:
   update-ipo-data:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,5 +40,5 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add src/data/ipoData.ts
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update IPO data" && git push)
+          git add src/data/ipos.json
+          git diff --staged --quiet || (git commit -m "Auto-update IPO data ($(TZ=Asia/Kolkata date +'%d %b %Y %H:%M IST'))" && git push)

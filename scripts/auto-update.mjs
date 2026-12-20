@@ -1,243 +1,259 @@
+/**
+ * NaveShield — daily IPO auto-update (runs in GitHub Actions)
+ * ---------------------------------------------------------------------------
+ *  12:05 AM IST  → date-only run: siteDate = today (IST). No AI call.
+ *                  The site then re-sorts itself: an IPO that closed yesterday
+ *                  moves Today → Past, one opening today moves Upcoming → Today,
+ *                  and anything older than 60 days is removed.
+ *  10:00 AM IST  → full run: Gemini + Google Search finds open, upcoming and
+ *                  recently closed/listed IPOs with today's GMP, and merges them
+ *                  into src/data/ipos.json.
+ *
+ *  Safety rules:
+ *   • Data is MERGED, never replaced: a failed or empty AI answer changes nothing.
+ *   • A known value is never overwritten with null/unknown.
+ *   • Bad rows (wrong date format, price ≤ 0, absurd GMP) are rejected.
+ *   • GMP freezes once an IPO has listed (it becomes the final GMP).
+ *
+ *  Local test without Gemini:  MOCK_AI_FILE=path/to/answer.json node scripts/auto-update.mjs
+ *  Force a date (testing):     TODAY=2026-12-22 node scripts/auto-update.mjs
+ * ---------------------------------------------------------------------------
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Gemini API + Google Search Grounding से ताज़ा IPO डेटा लाएं
-async function fetchLiveIpoDataFromGemini(isoDate, enDate, currentToday, currentPast) {
+const DATA_FILE = path.resolve('src/data/ipos.json');
+const KEEP_DAYS = 60;
+const DATE_ONLY_CRON = '35 18 * * *';
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+// ---------------------------------------------------------------------------
+// Dates (IST)
+// ---------------------------------------------------------------------------
+function istToday() {
+  if (process.env.TODAY && DATE_RE.test(process.env.TODAY)) return process.env.TODAY;
+  // en-CA formats as YYYY-MM-DD
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
+function istNowStamp() {
+  const s = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+  }).format(new Date());
+  return `${s.replace(' ', 'T')}+05:30`;
+}
+function addDays(iso, n) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+const isDate = (v) => typeof v === 'string' && DATE_RE.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
+
+// ---------------------------------------------------------------------------
+// Names → stable ids
+// ---------------------------------------------------------------------------
+function slug(name) {
+  return String(name)
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/\b(ipo|limited|ltd|pvt|private|the|sme|nse|bse|invit)\b\.?/g, ' ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+function cleanName(name) {
+  let n = String(name).replace(/\s+/g, ' ').trim().replace(/\b(Limited|Ltd\.?)\b/gi, '').replace(/\s+/g, ' ').trim();
+  if (!/\bIPO$/i.test(n) && !/\bInvIT$/i.test(n)) n = `${n} IPO`;
+  return n;
+}
+/** "gujarat-victory-forging" and "gujarat-victory-forgings" → same IPO */
+function sameIpo(a, b) {
+  if (a === b) return true;
+  const strip = (s) => s.replace(/s(?=-|$)/g, '');
+  return strip(a) === strip(b);
+}
+
+// ---------------------------------------------------------------------------
+// Validation of one AI row
+// ---------------------------------------------------------------------------
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v.replace(/[₹,\s]/g, ''))) ? Number(v.replace(/[₹,\s]/g, '')) : null);
+
+function normaliseRow(r) {
+  if (!r || typeof r.name !== 'string' || r.name.trim().length < 3) return null;
+  const price = num(r.price);
+  const lotSize = num(r.lotSize);
+  const gmp = num(r.gmp);
+  const listingPrice = num(r.listingPrice);
+  const row = {
+    id: slug(r.name),
+    name: cleanName(r.name),
+    category: r.category === 'SME' ? 'SME' : 'Mainboard',
+    price: price && price > 0 ? price : null,
+    lotSize: lotSize && lotSize > 0 && Number.isInteger(lotSize) ? lotSize : null,
+    gmp: gmp,
+    openDate: isDate(r.openDate) ? r.openDate : null,
+    closeDate: isDate(r.closeDate) ? r.closeDate : null,
+    listingDate: isDate(r.listingDate) ? r.listingDate : null,
+    listingPrice: listingPrice && listingPrice > 0 ? listingPrice : null,
+  };
+  if (!row.id) return null;
+  if (row.openDate && row.closeDate && row.openDate > row.closeDate) return null;
+  if (row.closeDate && row.listingDate && row.listingDate < row.closeDate) row.listingDate = null;
+  // GMP sanity: must be a number, and not more than 3x the price in either direction
+  if (row.gmp !== null && row.price && Math.abs(row.gmp) > row.price * 3) row.gmp = null;
+  if (row.gmp !== null && !row.price && Math.abs(row.gmp) > 5000) row.gmp = null;
+  // listing price sanity: within 0.1x – 10x of issue price
+  if (row.listingPrice && row.price && (row.listingPrice < row.price * 0.1 || row.listingPrice > row.price * 10)) row.listingPrice = null;
+  // must carry at least one date, otherwise we cannot place it on any page
+  if (!row.openDate && !row.closeDate && !row.listingDate) return null;
+  return row;
+}
+
+// ---------------------------------------------------------------------------
+// Gemini + Google Search
+// ---------------------------------------------------------------------------
+function buildPrompt(today, pendingListing) {
+  return `Today's date in India (IST) is ${today}.
+Use Google Search to find Indian IPOs (NSE/BSE Mainboard and SME, including InvITs/REITs) in these 3 groups:
+  A) OPEN today: open date <= ${today} <= close date.
+  B) UPCOMING: open date announced and after ${today} (up to ${addDays(today, 30)}).
+  C) RECENTLY CLOSED: close date between ${addDays(today, -15)} and ${addDays(today, -1)}, with listing date and actual listing price if already listed.
+${pendingListing.length ? `Also report listing date and listing price for these IPOs if they have listed: ${pendingListing.join(', ')}.` : ''}
+
+For each IPO give the latest grey market premium (GMP) per share in INR as of ${today} from Indian IPO GMP websites. If no GMP is reported, use null. Never guess a value: use null for anything you could not find.
+
+Return ONLY raw JSON (no markdown, no explanation) exactly like:
+{"ipos":[{"name":"Company Name","category":"Mainboard","price":100,"lotSize":150,"gmp":25,"openDate":"YYYY-MM-DD","closeDate":"YYYY-MM-DD","listingDate":"YYYY-MM-DD","listingPrice":null}]}
+
+Rules: "category" is "Mainboard" or "SME". "price" = upper end of price band. Numbers are plain numbers (no ₹, no commas) or null. Dates are YYYY-MM-DD or null.`;
+}
+
+function extractJson(text) {
+  const cleaned = text.replace(/```(?:json)?/gi, '').trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new Error('No JSON object in AI answer');
+  return JSON.parse(cleaned.slice(start, end + 1));
+}
+
+async function askGemini(prompt) {
+  if (process.env.MOCK_AI_FILE) return JSON.parse(fs.readFileSync(process.env.MOCK_AI_FILE, 'utf8'));
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    console.log('GEMINI_API_KEY not found. Skipping AI fetch and keeping existing IPO entries.');
+    console.log('GEMINI_API_KEY not set → skipping AI fetch, only dates/sorting are updated.');
     return null;
   }
-
-  const prompt = `Today's date in India (IST) is ${enDate} (${isoDate}).
-Search Google for current Indian Mainboard and major SME IPOs (Open today, Closing today, or Upcoming in the next 7 days) and their latest Grey Market Premium (GMP) in INR as of ${enDate}, plus any major Indian IPOs that got listed in the last 15 days.
-
-Return ONLY a valid raw JSON object (no markdown fences, no explanation) with this exact structure:
-{
-  "todayIpos": [
-    {
-      "id": "url-safe-slug",
-      "name": "Company Name IPO",
-      "price": 100,
-      "lotSize": 150,
-      "gmp": 25,
-      "status": "Open",
-      "closeDate": "YYYY-MM-DD"
-    }
-  ],
-  "newlyListedIpos": [
-    {
-      "id": "url-safe-slug",
-      "name": "Company Name IPO",
-      "issuePrice": 100,
-      "finalGmp": 20,
-      "listingPrice": 122,
-      "listingDate": "YYYY-MM-DD"
-    }
-  ],
-  "sidebarNote": {
-    "hi": "1-2 short Hindi sentences summarizing today's open/closing IPOs.",
-    "en": "1-2 short English sentences summarizing today's open/closing IPOs."
-  }
-}
-
-Rules:
-1. "price", "lotSize", "gmp", "issuePrice", "finalGmp", and "listingPrice" MUST be pure numbers (no ₹ symbol or strings). "gmp" can be negative or 0.
-2. "status" must be strictly one of: "Open", "ClosingToday", or "Upcoming". If closeDate equals ${isoDate}, set status to "ClosingToday".
-3. Do not include IPOs whose closeDate is strictly before ${isoDate} in "todayIpos".
-4. Keep existing valid IPOs if they are still open/upcoming: ${JSON.stringify(currentToday)}.
-5. Existing past IPOs for reference (do not duplicate): ${JSON.stringify(currentPast.map((p) => p.id))}.`;
-
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: {
-        temperature: 0.1,
-      },
-    }),
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Gemini API HTTP ${response.status}: ${errText}`);
-  }
-
-  const data = await response.json();
-  const rawText = data?.candidates?.[0]?.content?.parts
-    ?.map((p) => p.text || '')
-    .join('')
-    .trim();
-
-  if (!rawText) {
-    throw new Error('Empty response from Gemini API');
-  }
-
-  // Markdown fences (```json ... ```) हटाएं यदि मौजूद हों
-  const cleanedJson = rawText
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/\s*```$/i, '')
-    .trim();
-
-  const parsed = JSON.parse(cleanedJson);
-
-  // Strict Validation: सुनिश्चित करें कि डेटा सही और सुरक्षित है
-  if (!Array.isArray(parsed.todayIpos)) {
-    throw new Error('Invalid todayIpos array from AI');
-  }
-
-  const validToday = parsed.todayIpos.filter(
-    (item) =>
-      typeof item.id === 'string' &&
-      typeof item.name === 'string' &&
-      typeof item.price === 'number' &&
-      item.price > 0 &&
-      typeof item.lotSize === 'number' &&
-      item.lotSize > 0 &&
-      typeof item.gmp === 'number' &&
-      ['Open', 'ClosingToday', 'Upcoming'].includes(item.status)
-  );
-
-  const validNewlyListed = Array.isArray(parsed.newlyListedIpos)
-    ? parsed.newlyListedIpos.filter(
-        (item) =>
-          typeof item.id === 'string' &&
-          typeof item.name === 'string' &&
-          typeof item.issuePrice === 'number' &&
-          item.issuePrice > 0 &&
-          typeof item.finalGmp === 'number' &&
-          typeof item.listingPrice === 'number' &&
-          item.listingPrice > 0 &&
-          typeof item.listingDate === 'string'
-      )
-    : [];
-
-  return {
-    todayIpos: validToday,
-    newlyListedIpos: validNewlyListed,
-    sidebarNote: parsed.sidebarNote,
-  };
-}
-
-async function run() {
-  const dataFilePath = path.resolve('src/data/ipoData.ts');
-  let content = fs.readFileSync(dataFilePath, 'utf8');
-
-  // आज की तारीख (IST समय के अनुसार) निकालें
-  const now = new Date();
-  const istTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-
-  const yyyy = istTime.getFullYear();
-  const mm = String(istTime.getMonth() + 1).padStart(2, '0');
-  const dd = String(istTime.getDate()).padStart(2, '0');
-  const isoDate = `${yyyy}-${mm}-${dd}`;
-
-  const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const monthsHi = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
-
-  const monthIdx = istTime.getMonth();
-  const dayNum = istTime.getDate();
-
-  const shortDate = `${dayNum} ${monthsEn[monthIdx]}`;
-  const enDate = `${dayNum} ${monthsEn[monthIdx]} ${yyyy}`;
-  const hiDate = `${dayNum} ${monthsHi[monthIdx]}, ${yyyy}`;
-
-  // मौजूदा todayIpos और pastIpos पढ़ें
-  const todayMatch = content.match(/export const todayIpos: TodayIpo\[\] = (\[[\s\S]*?\]);/);
-  const pastMatch = content.match(/export const pastIpos: PastIpo\[\] = (\[[\s\S]*?\]);/);
-
-  let todayArr = todayMatch ? Function(`"use strict"; return (${todayMatch[1]});`)() : [];
-  let pastArr = pastMatch ? Function(`"use strict"; return (${pastMatch[1]});`)() : [];
-
-  // रात 12:05 AM IST (35 18 * * *) पर केवल तारीख और स्टेटस अपडेट होंगे (AI API कॉल स्किप होगी)
-  // सुबह 6:00 AM IST (30 0 * * *) और मैन्युअल रन पर Gemini AI से ताज़ा डेटा आएगा
-  const isMidnightDateOnlyRun = process.env.GITHUB_EVENT_SCHEDULE === '35 18 * * *';
-
-  if (!isMidnightDateOnlyRun) {
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const aiResult = await fetchLiveIpoDataFromGemini(isoDate, enDate, todayArr, pastArr);
-      if (aiResult) {
-        if (aiResult.todayIpos.length > 0) {
-          todayArr = aiResult.todayIpos;
-          console.log(`AI fetched ${todayArr.length} active/upcoming IPOs.`);
-        }
-        if (aiResult.newlyListedIpos.length > 0) {
-          const existingIds = new Set(pastArr.map((p) => p.id));
-          const freshPast = aiResult.newlyListedIpos.filter((p) => !existingIds.has(p.id));
-          pastArr = [...freshPast, ...pastArr];
-          console.log(`Added ${freshPast.length} newly listed IPOs to pastIpos.`);
-        }
-        if (aiResult.sidebarNote?.hi && aiResult.sidebarNote?.en) {
-          const safeHi = aiResult.sidebarNote.hi.replace(/'/g, "\\'");
-          const safeEn = aiResult.sidebarNote.en.replace(/'/g, "\\'");
-          content = content.replace(
-            /home:\s*\{[\s\S]*?\},/,
-            `home: {\n    hi: '${safeHi}',\n    en: '${safeEn}',\n  },`
-          );
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.1 },
+        }),
+      });
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      const data = await res.json();
+      const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text || '').join('').trim();
+      if (!text) throw new Error('Empty Gemini answer');
+      return extractJson(text);
+    } catch (err) {
+      lastErr = err;
+      console.warn(`Gemini attempt ${attempt} failed: ${err.message}`);
+      await new Promise((r) => setTimeout(r, attempt * 5000));
+    }
+  }
+  throw lastErr;
+}
+
+// ---------------------------------------------------------------------------
+// Merge
+// ---------------------------------------------------------------------------
+function merge(existing, incoming, today) {
+  const out = existing.map((r) => ({ ...r }));
+  let added = 0;
+  let updated = 0;
+  for (const row of incoming) {
+    const cur = out.find((r) => sameIpo(r.id, row.id));
+    if (!cur) {
+      out.push(row);
+      added++;
+      continue;
+    }
+    const listedAlready = Boolean(cur.listingPrice && cur.listingDate && cur.listingDate <= today);
+    let changed = false;
+    for (const k of ['category', 'price', 'lotSize', 'openDate', 'closeDate', 'listingDate', 'listingPrice']) {
+      if (row[k] !== null && row[k] !== undefined && row[k] !== cur[k]) {
+        cur[k] = row[k];
+        changed = true;
+      }
+    }
+    if (!listedAlready && row.gmp !== null && row.gmp !== cur.gmp) {
+      cur.gmp = row.gmp;
+      changed = true;
+    }
+    if (changed) updated++;
+  }
+  return { list: out, added, updated };
+}
+
+function prune(list, today) {
+  const cutoff = addDays(today, -KEEP_DAYS);
+  return list.filter((r) => {
+    const ref = r.listingDate || r.closeDate || r.openDate;
+    return ref && ref >= cutoff;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+async function run() {
+  const today = istToday();
+  const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  let ipos = Array.isArray(data.ipos) ? data.ipos : [];
+  const dateOnly = process.env.GITHUB_EVENT_SCHEDULE === DATE_ONLY_CRON;
+
+  if (dateOnly) {
+    console.log(`Date-only run for ${today}: pages re-sort by date, no AI call.`);
+  } else {
+    const pending = ipos
+      .filter((r) => r.closeDate && r.closeDate < today && !(r.listingPrice && r.listingDate))
+      .map((r) => r.name);
+    try {
+      const answer = await askGemini(buildPrompt(today, pending));
+      if (answer) {
+        const rows = (Array.isArray(answer.ipos) ? answer.ipos : []).map(normaliseRow).filter(Boolean);
+        console.log(`AI returned ${answer.ipos?.length ?? 0} rows, ${rows.length} valid.`);
+        if (rows.length > 0) {
+          const { list, added, updated } = merge(ipos, rows, today);
+          ipos = list;
+          data.lastFetched = istNowStamp();
+          console.log(`Merged: ${added} new, ${updated} updated.`);
+        } else {
+          console.warn('No valid rows → keeping existing data unchanged.');
         }
       }
-    } catch (aiErr) {
-      console.error('AI fetch warning (falling back to existing IPO list):', aiErr.message);
+    } catch (err) {
+      console.error(`AI fetch failed, keeping existing data: ${err.message}`);
     }
-  } else {
-    console.log('Midnight run (12:05 AM IST): Updating site date and closing statuses only (skipping AI fetch).');
   }
 
-  // 1. SITE_DATE को आज की तारीख से अपडेट करें
-  const newSiteDateBlock = `export const SITE_DATE = {
-  iso: '${isoDate}',
-  short: '${shortDate}',
-  en: '${enDate}',
-  hi: '${hiDate}',
-};`;
-  content = content.replace(/export const SITE_DATE = \{[\s\S]*?\};/, newSiteDateBlock);
+  const before = ipos.length;
+  ipos = prune(ipos, today);
+  if (before !== ipos.length) console.log(`Removed ${before - ipos.length} IPOs older than ${KEEP_DAYS} days.`);
 
-  // 2. todayIpos से बंद हो चुके IPO हटाएं और आज बंद होने वालों का स्टेटस 'ClosingToday' करें
-  const updatedToday = todayArr
-    .filter((ipo) => !ipo.closeDate || ipo.closeDate >= isoDate)
-    .map((ipo) => {
-      if (ipo.closeDate === isoDate) {
-        return { ...ipo, status: 'ClosingToday' };
-      }
-      return ipo;
-    });
+  data.siteDate = today;
+  data.ipos = ipos.sort((a, b) => (b.closeDate || b.listingDate || '').localeCompare(a.closeDate || a.listingDate || ''));
+  fs.writeFileSync(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 
-  const formattedToday = JSON.stringify(updatedToday, null, 2)
-    .replace(/"([^"]+)":/g, '$1:')
-    .replace(/"/g, "'");
-
-  content = content.replace(
-    /export const todayIpos: TodayIpo\[\] = \[[\s\S]*?\];/,
-    `export const todayIpos: TodayIpo[] = ${formattedToday};`
-  );
-
-  // 3. pastIpos से 60 दिन (2 महीने) से पुराने रिकॉर्ड अपने-आप हटाएं
-  const refTime = new Date(`${isoDate}T00:00:00Z`).getTime();
-  const sixtyDaysMs = 60 * 24 * 60 * 60 * 1000;
-  const cutoffTime = refTime - sixtyDaysMs;
-
-  const filteredPast = pastArr
-    .filter((ipo) => {
-      const listedTime = new Date(`${ipo.listingDate}T00:00:00Z`).getTime();
-      return Number.isFinite(listedTime) && listedTime >= cutoffTime;
-    })
-    .sort((a, b) => (b.listingDate > a.listingDate ? 1 : -1));
-
-  const formattedPast = JSON.stringify(filteredPast, null, 2)
-    .replace(/"([^"]+)":/g, '$1:')
-    .replace(/"/g, "'");
-
-  content = content.replace(
-    /export const pastIpos: PastIpo\[\] = \[[\s\S]*?\];/,
-    `export const pastIpos: PastIpo[] = ${formattedPast};`
-  );
-
-  fs.writeFileSync(dataFilePath, content, 'utf8');
-  console.log(`Successfully updated NaveShield IPO data for ${enDate}`);
+  const open = ipos.filter((r) => r.openDate && r.closeDate && r.openDate <= today && today <= r.closeDate).length;
+  const upcoming = ipos.filter((r) => r.openDate && r.openDate > today).length;
+  console.log(`Done for ${today}: ${open} open, ${upcoming} upcoming, ${ipos.length - open - upcoming} past.`);
 }
 
 run().catch((err) => {

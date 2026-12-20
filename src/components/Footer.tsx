@@ -9,6 +9,7 @@ export function Footer() {
     { href: '/privacy-policy#sebi', label: t.footer.disclaimer },
     { href: '/privacy-policy', label: t.footer.privacy },
     { href: '/about#contact', label: t.footer.contact },
+    { href: '/upcoming-ipo', label: t.footer.upcoming },
     { href: '/past-ipo', label: t.footer.past },
     { href: '/about', label: t.footer.about },
     { href: '/#sebi-advisory', label: t.footer.sebi },
