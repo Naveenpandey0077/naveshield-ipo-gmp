@@ -135,36 +135,52 @@ function extractJson(text) {
   return JSON.parse(cleaned.slice(start, end + 1));
 }
 
+// Google retires Gemini model names over time. On a 404 we try the next one.
+// (20 Dec 2026: gemini-2.5-flash started returning 404 "no longer available to new users".)
+const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'].filter(Boolean);
+
+async function callModel(model, apiKey, prompt) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      tools: [{ google_search: {} }],
+      generationConfig: { temperature: 0.1 },
+    }),
+  });
+  if (!res.ok) {
+    const err = new Error(`Gemini ${model} HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    err.status = res.status;
+    throw err;
+  }
+  const data = await res.json();
+  const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text || '').join('').trim();
+  if (!text) throw new Error(`Empty answer from ${model}`);
+  return extractJson(text);
+}
+
 async function askGemini(prompt) {
   if (process.env.MOCK_AI_FILE) return JSON.parse(fs.readFileSync(process.env.MOCK_AI_FILE, 'utf8'));
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    console.log('GEMINI_API_KEY not set → skipping AI fetch, only dates/sorting are updated.');
+    console.log('::warning::GEMINI_API_KEY not set → skipping AI fetch, only dates/sorting are updated.');
     return null;
   }
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
   let lastErr;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          tools: [{ google_search: {} }],
-          generationConfig: { temperature: 0.1 },
-        }),
-      });
-      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-      const data = await res.json();
-      const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text || '').join('').trim();
-      if (!text) throw new Error('Empty Gemini answer');
-      return extractJson(text);
-    } catch (err) {
-      lastErr = err;
-      console.warn(`Gemini attempt ${attempt} failed: ${err.message}`);
-      await new Promise((r) => setTimeout(r, attempt * 5000));
+  for (const model of [...new Set(MODELS)]) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const answer = await callModel(model, apiKey, prompt);
+        console.log(`Gemini answer from ${model}.`);
+        return answer;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`${err.message}`);
+        if (err.status === 404 || err.status === 400) break; // model gone or unsupported → next model
+        await new Promise((r) => setTimeout(r, attempt * 5000));
+      }
     }
   }
   throw lastErr;
@@ -235,11 +251,11 @@ async function run() {
           data.lastFetched = istNowStamp();
           console.log(`Merged: ${added} new, ${updated} updated.`);
         } else {
-          console.warn('No valid rows → keeping existing data unchanged.');
+          console.log('::warning::No valid rows → keeping existing data unchanged.');
         }
       }
     } catch (err) {
-      console.error(`AI fetch failed, keeping existing data: ${err.message}`);
+      console.log(`::error::AI fetch failed, keeping existing data: ${err.message}`);
     }
   }
 
