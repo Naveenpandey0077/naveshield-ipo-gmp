@@ -1,21 +1,22 @@
 /**
  * NaveShield — daily IPO auto-update (runs in GitHub Actions)
  * ---------------------------------------------------------------------------
- *  12:05 AM IST  → date-only run: siteDate = today (IST). No AI call.
+ *  12:05 AM IST  → date-only run: siteDate = today (IST). No data fetch.
  *                  The site then re-sorts itself: an IPO that closed yesterday
  *                  moves Today → Past, one opening today moves Upcoming → Today,
  *                  and anything older than 60 days is removed.
- *  10:00 AM IST  → full run: Gemini + Google Search finds open, upcoming and
+ *  10:00 AM IST  → full run: reads the free public investorgain.com live IPO GMP
+ *                  report (no API key, no quota, no cost) for open, upcoming and
  *                  recently closed/listed IPOs with today's GMP, and merges them
  *                  into src/data/ipos.json.
  *
  *  Safety rules:
- *   • Data is MERGED, never replaced: a failed or empty AI answer changes nothing.
+ *   • Data is MERGED, never replaced: a failed or empty fetch changes nothing.
  *   • A known value is never overwritten with null/unknown.
  *   • Bad rows (wrong date format, price ≤ 0, absurd GMP) are rejected.
- *   • GMP freezes once an IPO has listed (it becomes the final GMP).
+ *   • After listing, the source's last GMP is kept as the final GMP.
  *
- *  Local test without Gemini:  MOCK_AI_FILE=path/to/answer.json node scripts/auto-update.mjs
+ *  Local test with a saved page: MOCK_SOURCE_FILE=page.html node scripts/auto-update.mjs
  *  Force a date (testing):     TODAY=2026-12-22 node scripts/auto-update.mjs
  * ---------------------------------------------------------------------------
  */
@@ -73,7 +74,7 @@ function sameIpo(a, b) {
 }
 
 // ---------------------------------------------------------------------------
-// Validation of one AI row
+// Validation of one row
 // ---------------------------------------------------------------------------
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v.replace(/[₹,\s]/g, ''))) ? Number(v.replace(/[₹,\s]/g, '')) : null);
 
@@ -109,92 +110,93 @@ function normaliseRow(r) {
 }
 
 // ---------------------------------------------------------------------------
-// Gemini + Google Search
+// Free data source: investorgain.com live IPO GMP report (no API key, no quota)
 // ---------------------------------------------------------------------------
-function buildPrompt(today, pendingListing) {
-  return `Today's date in India (IST) is ${today}.
-Use Google Search to find Indian IPOs (NSE/BSE Mainboard and SME, including InvITs/REITs) in these 3 groups:
-  A) OPEN today: open date <= ${today} <= close date.
-  B) UPCOMING: open date announced and after ${today} (up to ${addDays(today, 15)}).
-  C) RECENTLY CLOSED: close date between ${addDays(today, -15)} and ${addDays(today, -1)}, with listing date and actual listing price if already listed.
-${pendingListing.length ? `Also report listing date and listing price for these IPOs if they have listed: ${pendingListing.join(', ')}.` : ''}
+// The page is a Next.js app. Its table rows are inside the page's
+// self.__next_f.push([1,"..."]) script chunks as "reportTableData":[{...}].
+// Each row has: ~ipo_name, ~ipo_category1 (IPO/SME), Price (₹), Lot,
+// ~Srt_Open / ~Srt_Close / ~Str_Listing (YYYY-MM-DD), ~gmp_percent_calc
+// (current GMP as % of price), and for listed IPOs "L@<price>" inside Name.
+const SOURCE_URL = 'https://www.investorgain.com/report/live-ipo-gmp/331/';
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
-For each IPO give the latest grey market premium (GMP) per share in INR as of ${today} from Indian IPO GMP websites. If no GMP is reported, use null. Never guess a value: use null for anything you could not find.
-
-Return ONLY raw JSON (no markdown, no explanation) exactly like:
-{"ipos":[{"name":"Company Name","category":"Mainboard","price":100,"lotSize":150,"gmp":25,"openDate":"YYYY-MM-DD","closeDate":"YYYY-MM-DD","listingDate":"YYYY-MM-DD","listingPrice":null}]}
-
-Rules: "category" is "Mainboard" or "SME". "price" = upper end of price band. Numbers are plain numbers (no ₹, no commas) or null. Dates are YYYY-MM-DD or null.`;
-}
-
-function extractJson(text) {
-  const cleaned = text.replace(/```(?:json)?/gi, '').trim();
-  const start = cleaned.indexOf('{');
-  const end = cleaned.lastIndexOf('}');
-  if (start < 0 || end <= start) throw new Error('No JSON object in AI answer');
-  return JSON.parse(cleaned.slice(start, end + 1));
-}
-
-// Google retires Gemini model names over time. On a 404 we try the next one.
-// (20 Dec 2026: gemini-2.5-flash started returning 404 "no longer available to new users".)
-// const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'].filter(Boolean);
-const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.5-flash'].filter(Boolean);
-async function callModel(model, apiKey, prompt) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: { temperature: 0.1 },
-    }),
-  });
-  if (!res.ok) {
-    const err = new Error(`Gemini ${model} HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-    err.status = res.status;
-    throw err;
-  }
-  const data = await res.json();
-  const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text || '').join('').trim();
-  if (!text) throw new Error(`Empty answer from ${model}`);
-  return extractJson(text);
-}
-
-// Single-attempt per model; stop immediately on 429 quota exhaustion
-
-
-async function askGemini(prompt) {
-  if (process.env.MOCK_AI_FILE) return JSON.parse(fs.readFileSync(process.env.MOCK_AI_FILE, 'utf8'));
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    console.log('::warning::GEMINI_API_KEY not set → skipping AI fetch, only dates/sorting are updated.');
-    return null;
-  }
+async function fetchSourceHtml() {
+  if (process.env.MOCK_SOURCE_FILE) return fs.readFileSync(process.env.MOCK_SOURCE_FILE, 'utf8');
   let lastErr;
-  for (const model of [...new Set(MODELS)]) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const answer = await callModel(model, apiKey, prompt);
-      console.log(`Gemini answer from ${model}.`);
-      return answer;
+      const res = await fetch(SOURCE_URL, {
+        redirect: 'follow',
+        headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en-IN,en;q=0.9' },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
     } catch (err) {
       lastErr = err;
-      console.warn(`${err.message}`);
-      if (err.status === 429) {
-        console.log('::warning::Gemini 429 quota reached → stopping retries to preserve quota.');
-        return null; // Existing data safe rahega, baar-baar API hit nahi hogi
-      }
-      if (err.status === 404 || err.status === 400) continue; // Try next model
+      console.warn(`Source fetch attempt ${attempt} failed: ${err.message}`);
+      await new Promise((r) => setTimeout(r, 5000 * attempt));
     }
   }
-  throw lastErr;
+  throw new Error(`investorgain fetch failed: ${lastErr?.message}`);
 }
 
+function extractTableRows(html) {
+  const chunks = [...html.matchAll(/self\.__next_f\.push\(\[1,"((?:\\.|[^"\\])*)"\]\)/g)].map((m) => JSON.parse(`"${m[1]}"`));
+  const text = chunks.join('');
+  const key = text.indexOf('"reportTableData":');
+  if (key < 0) throw new Error('reportTableData not found (page layout changed?)');
+  const start = text.indexOf('[', key);
+  // Find the matching closing bracket, respecting strings.
+  let depth = 0, inStr = false, esc = false, end = -1;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    else if (c === '[') depth++;
+    else if (c === ']' && --depth === 0) { end = i; break; }
+  }
+  if (end < 0) throw new Error('reportTableData array not closed');
+  const rows = JSON.parse(text.slice(start, end + 1));
+  if (!Array.isArray(rows) || rows.length === 0) throw new Error('reportTableData is empty');
+  return rows;
+}
+
+/** One investorgain row → the same shape normaliseRow() expects. */
+function mapSourceRow(r) {
+  const name = String(r['~ipo_name'] || '').trim();
+  const price = num(r['Price (₹)']);
+  const pct = num(r['~gmp_percent_calc']);
+  const gmp = price && pct !== null ? Math.round((price * pct) / 100) : null;
+  const status = String(r['~ipo_status1'] || ''); // U = upcoming, O = open, C = closed, LP/LN = listed
+  const listed = status.startsWith('L');
+  const lm = String(r.Name || '').match(/L@\s*([\d,.]+)/);
+  return {
+    name,
+    category: r['~ipo_category1'] === 'SME' ? 'SME' : 'Mainboard',
+    price,
+    lotSize: num(r.Lot),
+    gmp,
+    openDate: r['~Srt_Open'] || null,
+    closeDate: r['~Srt_Close'] || null,
+    listingDate: r['~Str_Listing'] || null,
+    listingPrice: listed && lm ? num(lm[1]) : null,
+  };
+}
+
+async function fetchIpos() {
+  const html = await fetchSourceHtml();
+  return extractTableRows(html).map(mapSourceRow);
+}
 
 // ---------------------------------------------------------------------------
 // Merge
 // ---------------------------------------------------------------------------
-function merge(existing, incoming, today) {
+function merge(existing, incoming) {
   const out = existing.map((r) => ({ ...r }));
   let added = 0;
   let updated = 0;
@@ -205,7 +207,6 @@ function merge(existing, incoming, today) {
       added++;
       continue;
     }
-    const listedAlready = Boolean(cur.listingPrice && cur.listingDate && cur.listingDate <= today);
     let changed = false;
     for (const k of ['category', 'price', 'lotSize', 'openDate', 'closeDate', 'listingDate', 'listingPrice']) {
       if (row[k] !== null && row[k] !== undefined && row[k] !== cur[k]) {
@@ -213,7 +214,7 @@ function merge(existing, incoming, today) {
         changed = true;
       }
     }
-    if (!listedAlready && row.gmp !== null && row.gmp !== cur.gmp) {
+    if (row.gmp !== null && row.gmp !== cur.gmp) {
       cur.gmp = row.gmp;
       changed = true;
     }
@@ -240,27 +241,22 @@ async function run() {
   const dateOnly = process.env.GITHUB_EVENT_SCHEDULE === DATE_ONLY_CRON;
 
   if (dateOnly) {
-    console.log(`Date-only run for ${today}: pages re-sort by date, no AI call.`);
+    console.log(`Date-only run for ${today}: pages re-sort by date, no data fetch.`);
   } else {
-    const pending = ipos
-      .filter((r) => r.closeDate && r.closeDate < today && !(r.listingPrice && r.listingDate))
-      .map((r) => r.name);
     try {
-      const answer = await askGemini(buildPrompt(today, pending));
-      if (answer) {
-        const rows = (Array.isArray(answer.ipos) ? answer.ipos : []).map(normaliseRow).filter(Boolean);
-        console.log(`AI returned ${answer.ipos?.length ?? 0} rows, ${rows.length} valid.`);
-        if (rows.length > 0) {
-          const { list, added, updated } = merge(ipos, rows, today);
-          ipos = list;
-          data.lastFetched = istNowStamp();
-          console.log(`Merged: ${added} new, ${updated} updated.`);
-        } else {
-          console.log('::warning::No valid rows → keeping existing data unchanged.');
-        }
+      const raw = await fetchIpos();
+      const rows = raw.map(normaliseRow).filter(Boolean);
+      console.log(`Source returned ${raw.length} rows, ${rows.length} valid.`);
+      if (rows.length > 0) {
+        const { list, added, updated } = merge(ipos, rows);
+        ipos = list;
+        data.lastFetched = istNowStamp();
+        console.log(`Merged: ${added} new, ${updated} updated.`);
+      } else {
+        console.log('::error::Source gave no valid rows → keeping existing data unchanged.');
       }
     } catch (err) {
-      console.log(`::error::AI fetch failed, keeping existing data: ${err.message}`);
+      console.log(`::error::IPO data fetch failed, keeping existing data: ${err.message}`);
     }
   }
 
