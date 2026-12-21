@@ -5,7 +5,7 @@
  *  All raw IPO data lives in `ipos.json` (one list, every IPO once).
  *  `scripts/auto-update.mjs` rewrites that file every day:
  *    • 12:05 AM IST — only the date changes (siteDate)
- *    • 10:00 AM IST — Gemini + Google Search brings fresh IPOs, GMP, listings
+ *    • 10:00 AM IST — free investorgain.com report brings fresh IPOs, GMP, listings
  *
  *  Which page an IPO shows on is decided HERE, from its dates vs siteDate (IST):
  *    • Upcoming  → openDate is after today

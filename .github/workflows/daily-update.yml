@@ -2,13 +2,13 @@ name: Daily IPO Auto Update
 
 on:
   schedule:
-    # 1) 18:35 UTC = रोज़ रात 12:05 AM IST — सिर्फ़ तारीख बदलती है (बिना AI कॉल)।
+    # 1) 18:35 UTC = रोज़ रात 12:05 AM IST — सिर्फ़ तारीख बदलती है (बिना डेटा फ़ेच)।
     #    साइट तारीख के हिसाब से खुद IPO को Upcoming → Today → Past में शिफ्ट करती है,
     #    और 60 दिन से पुराने IPO हट जाते हैं।
     - cron: '35 18 * * *'
-    # 2) 04:30 UTC = रोज़ सुबह 10:00 AM IST — Gemini AI + Google Search से ताज़ा IPO, GMP और लिस्टिंग डेटा।
+    # 2) 04:30 UTC = रोज़ सुबह 10:00 AM IST — investorgain.com की फ्री रिपोर्ट से ताज़ा IPO, GMP और लिस्टिंग डेटा (कोई API key/पैसा नहीं)।
     - cron: '30 4 * * *'
-  workflow_dispatch: # GitHub Actions टैब से कभी भी मैन्युअली चलाने के लिए (पूरा AI अपडेट चलेगा)
+  workflow_dispatch: # GitHub Actions टैब से कभी भी मैन्युअली चलाने के लिए (पूरा डेटा अपडेट चलेगा)
 
 permissions:
   contents: write
@@ -32,7 +32,6 @@ jobs:
 
       - name: Run daily IPO update
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
         run: node scripts/auto-update.mjs
 
