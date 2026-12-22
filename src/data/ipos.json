@@ -1,6 +1,6 @@
 {
   "siteDate": "2026-12-22",
-  "lastFetched": "2026-12-22T00:52+05:30",
+  "lastFetched": "2026-12-22T17:29+05:30",
   "ipos": [
     {
       "id": "conceptia-technologies",
@@ -8,7 +8,7 @@
       "category": "SME",
       "price": 81,
       "lotSize": 1600,
-      "gmp": 0,
+      "gmp": 20,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -21,6 +21,30 @@
       "price": 265,
       "lotSize": 56,
       "gmp": 18,
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "listingDate": "2027-01-04",
+      "listingPrice": null
+    },
+    {
+      "id": "oswal-cables",
+      "name": "Oswal Cables IPO",
+      "category": "Mainboard",
+      "price": 106,
+      "lotSize": 141,
+      "gmp": 0,
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "listingDate": "2027-01-04",
+      "listingPrice": null
+    },
+    {
+      "id": "shriram-food-industry",
+      "name": "Shriram Food Industry IPO",
+      "category": "Mainboard",
+      "price": 57,
+      "lotSize": 260,
+      "gmp": 0,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -44,7 +68,7 @@
       "category": "Mainboard",
       "price": 136,
       "lotSize": 110,
-      "gmp": 7,
+      "gmp": 10,
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
@@ -56,7 +80,7 @@
       "category": "Mainboard",
       "price": 142,
       "lotSize": 105,
-      "gmp": 15,
+      "gmp": 9,
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
@@ -68,7 +92,7 @@
       "category": "Mainboard",
       "price": 98,
       "lotSize": 153,
-      "gmp": 3,
+      "gmp": 1,
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
@@ -92,7 +116,7 @@
       "category": "SME",
       "price": 108,
       "lotSize": 1200,
-      "gmp": 10,
+      "gmp": 23,
       "openDate": "2026-12-21",
       "closeDate": "2026-12-23",
       "listingDate": "2026-12-29",
@@ -104,7 +128,7 @@
       "category": "SME",
       "price": 75,
       "lotSize": 1600,
-      "gmp": 1,
+      "gmp": 0,
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
       "listingDate": "2026-12-28",
@@ -128,7 +152,7 @@
       "category": "Mainboard",
       "price": 539,
       "lotSize": 27,
-      "gmp": 270,
+      "gmp": 271,
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
       "listingDate": "2026-12-28",
@@ -140,7 +164,7 @@
       "category": "Mainboard",
       "price": 425,
       "lotSize": 35,
-      "gmp": 110,
+      "gmp": 100,
       "openDate": "2026-12-17",
       "closeDate": "2026-12-21",
       "listingDate": "2026-12-24"
@@ -199,7 +223,7 @@
       "category": "Mainboard",
       "price": 110,
       "lotSize": 136,
-      "gmp": 1,
+      "gmp": 0,
       "openDate": "2026-12-16",
       "closeDate": "2026-12-18",
       "listingDate": "2026-12-23",
@@ -227,7 +251,7 @@
       "openDate": "2026-12-15",
       "closeDate": "2026-12-17",
       "listingDate": "2026-12-22",
-      "listingPrice": null
+      "listingPrice": 61.6
     },
     {
       "id": "dasra-healthcare",
@@ -239,7 +263,7 @@
       "openDate": "2026-12-15",
       "closeDate": "2026-12-17",
       "listingDate": "2026-12-22",
-      "listingPrice": null
+      "listingPrice": 180
     },
     {
       "id": "paptech-corp",
@@ -251,7 +275,7 @@
       "openDate": "2026-12-15",
       "closeDate": "2026-12-17",
       "listingDate": "2026-12-22",
-      "listingPrice": null
+      "listingPrice": 100.08
     },
     {
       "id": "alps-digital-devices",
@@ -263,7 +287,7 @@
       "openDate": "2026-12-15",
       "closeDate": "2026-12-17",
       "listingDate": "2026-12-22",
-      "listingPrice": null
+      "listingPrice": 118
     },
     {
       "id": "govindah-nutrition",
