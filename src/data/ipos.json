@@ -1,6 +1,6 @@
 {
   "siteDate": "2026-12-24",
-  "lastFetched": "2026-12-23T17:15+05:30",
+  "lastFetched": "2026-12-24T17:22+05:30",
   "ipos": [
     {
       "id": "conceptia-technologies",
@@ -20,7 +20,7 @@
       "category": "Mainboard",
       "price": 265,
       "lotSize": 56,
-      "gmp": 18,
+      "gmp": 14,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -80,7 +80,7 @@
       "category": "Mainboard",
       "price": 136,
       "lotSize": 110,
-      "gmp": 3,
+      "gmp": 2,
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
@@ -92,7 +92,7 @@
       "category": "Mainboard",
       "price": 142,
       "lotSize": 105,
-      "gmp": 5,
+      "gmp": 3,
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
@@ -164,7 +164,7 @@
       "category": "Mainboard",
       "price": 539,
       "lotSize": 27,
-      "gmp": 271,
+      "gmp": 256,
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
       "listingDate": "2026-12-28",
@@ -176,10 +176,11 @@
       "category": "Mainboard",
       "price": 425,
       "lotSize": 35,
-      "gmp": 121,
+      "gmp": 129,
       "openDate": "2026-12-17",
       "closeDate": "2026-12-21",
-      "listingDate": "2026-12-24"
+      "listingDate": "2026-12-24",
+      "listingPrice": 509
     },
     {
       "id": "harit-industries",
@@ -191,7 +192,7 @@
       "openDate": "2026-12-17",
       "closeDate": "2026-12-21",
       "listingDate": "2026-12-24",
-      "listingPrice": null
+      "listingPrice": 114
     },
     {
       "id": "hotel-polo-towers",
@@ -203,7 +204,7 @@
       "openDate": "2026-12-17",
       "closeDate": "2026-12-21",
       "listingDate": "2026-12-24",
-      "listingPrice": null
+      "listingPrice": 240
     },
     {
       "id": "appl-containers",
@@ -211,11 +212,11 @@
       "category": "Mainboard",
       "price": 819,
       "lotSize": 18,
-      "gmp": 22,
+      "gmp": 28,
       "openDate": "2026-12-17",
       "closeDate": "2026-12-21",
       "listingDate": "2026-12-24",
-      "listingPrice": null
+      "listingPrice": 850
     },
     {
       "id": "ujin-pharma",
@@ -227,7 +228,7 @@
       "openDate": "2026-12-17",
       "closeDate": "2026-12-21",
       "listingDate": "2026-12-24",
-      "listingPrice": null
+      "listingPrice": 166
     },
     {
       "id": "svatantra-microfin",
