@@ -1,6 +1,6 @@
 {
   "siteDate": "2026-12-25",
-  "lastFetched": "2026-12-24T17:22+05:30",
+  "lastFetched": "2026-12-25T17:14+05:30",
   "ipos": [
     {
       "id": "conceptia-technologies",
@@ -32,7 +32,7 @@
       "category": "Mainboard",
       "price": 106,
       "lotSize": 141,
-      "gmp": 0,
+      "gmp": 7,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -92,7 +92,7 @@
       "category": "Mainboard",
       "price": 142,
       "lotSize": 105,
-      "gmp": 3,
+      "gmp": 7,
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
@@ -164,7 +164,7 @@
       "category": "Mainboard",
       "price": 539,
       "lotSize": 27,
-      "gmp": 256,
+      "gmp": 258,
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
       "listingDate": "2026-12-28",
