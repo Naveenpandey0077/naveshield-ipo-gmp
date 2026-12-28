@@ -1,6 +1,6 @@
 {
   "siteDate": "2026-12-28",
-  "lastFetched": "2026-12-27T16:53+05:30",
+  "lastFetched": "2026-12-28T19:06+05:30",
   "ipos": [
     {
       "id": "conceptia-technologies",
@@ -8,7 +8,7 @@
       "category": "SME",
       "price": 81,
       "lotSize": 1600,
-      "gmp": 50,
+      "gmp": 45,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -20,7 +20,7 @@
       "category": "Mainboard",
       "price": 265,
       "lotSize": 56,
-      "gmp": 10,
+      "gmp": 6,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -32,7 +32,7 @@
       "category": "Mainboard",
       "price": 106,
       "lotSize": 141,
-      "gmp": 8,
+      "gmp": 3,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -44,7 +44,7 @@
       "category": "Mainboard",
       "price": 57,
       "lotSize": 260,
-      "gmp": 3,
+      "gmp": 5,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -92,7 +92,7 @@
       "category": "Mainboard",
       "price": 142,
       "lotSize": 105,
-      "gmp": 10,
+      "gmp": 8,
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
@@ -144,7 +144,7 @@
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
       "listingDate": "2026-12-28",
-      "listingPrice": null
+      "listingPrice": 80
     },
     {
       "id": "ndr-trust",
@@ -164,11 +164,11 @@
       "category": "Mainboard",
       "price": 539,
       "lotSize": 27,
-      "gmp": 258,
+      "gmp": 250,
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
       "listingDate": "2026-12-28",
-      "listingPrice": null
+      "listingPrice": 807.4
     },
     {
       "id": "carlsberg-india",
