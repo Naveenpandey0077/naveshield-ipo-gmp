@@ -1,6 +1,6 @@
 {
   "siteDate": "2026-12-30",
-  "lastFetched": "2026-12-29T18:28+05:30",
+  "lastFetched": "2026-12-30T17:40+05:30",
   "ipos": [
     {
       "id": "conceptia-technologies",
@@ -20,7 +20,7 @@
       "category": "Mainboard",
       "price": 265,
       "lotSize": 56,
-      "gmp": 6,
+      "gmp": 2,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -32,7 +32,7 @@
       "category": "Mainboard",
       "price": 106,
       "lotSize": 141,
-      "gmp": 2,
+      "gmp": 1,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -44,7 +44,7 @@
       "category": "Mainboard",
       "price": 57,
       "lotSize": 260,
-      "gmp": 3,
+      "gmp": 0,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -72,7 +72,7 @@
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
-      "listingPrice": null
+      "listingPrice": 84
     },
     {
       "id": "krishna-buildspace",
@@ -84,7 +84,7 @@
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
-      "listingPrice": null
+      "listingPrice": 138.99
     },
     {
       "id": "supreet-chemicals",
@@ -96,7 +96,7 @@
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
-      "listingPrice": null
+      "listingPrice": 153
     },
     {
       "id": "sagar-defence-engineering",
@@ -104,11 +104,11 @@
       "category": "Mainboard",
       "price": 98,
       "lotSize": 153,
-      "gmp": 0,
+      "gmp": 1,
       "openDate": "2026-12-22",
       "closeDate": "2026-12-24",
       "listingDate": "2026-12-30",
-      "listingPrice": null
+      "listingPrice": 105
     },
     {
       "id": "neptune-holidays",
@@ -155,7 +155,7 @@
       "gmp": 0,
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
-      "listingDate": "2026-12-31",
+      "listingDate": "2026-12-30",
       "listingPrice": null
     },
     {
