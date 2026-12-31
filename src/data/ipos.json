@@ -1,14 +1,26 @@
 {
   "siteDate": "2026-12-31",
-  "lastFetched": "2026-12-30T17:40+05:30",
+  "lastFetched": "2026-12-31T18:09+05:30",
   "ipos": [
+    {
+      "id": "nexa-defence",
+      "name": "Nexa Defence IPO",
+      "category": "SME",
+      "price": 125,
+      "lotSize": 1000,
+      "gmp": 0,
+      "openDate": "2027-01-07",
+      "closeDate": "2027-01-11",
+      "listingDate": "2027-01-14",
+      "listingPrice": null
+    },
     {
       "id": "conceptia-technologies",
       "name": "Conceptia Technologies IPO",
       "category": "SME",
       "price": 81,
       "lotSize": 1600,
-      "gmp": 45,
+      "gmp": 52,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
@@ -32,7 +44,7 @@
       "category": "Mainboard",
       "price": 106,
       "lotSize": 141,
-      "gmp": 1,
+      "gmp": 3,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
