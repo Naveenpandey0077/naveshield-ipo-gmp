@@ -1,6 +1,6 @@
 {
   "siteDate": "2027-01-01",
-  "lastFetched": "2026-12-31T18:09+05:30",
+  "lastFetched": "2027-01-01T18:35+05:30",
   "ipos": [
     {
       "id": "nexa-defence",
@@ -32,7 +32,7 @@
       "category": "Mainboard",
       "price": 265,
       "lotSize": 56,
-      "gmp": 2,
+      "gmp": 0,
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "listingDate": "2027-01-04",
